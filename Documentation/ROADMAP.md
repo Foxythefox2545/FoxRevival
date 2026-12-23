@@ -16,3 +16,8 @@
 
 ## Important distinction
 The Android simulator reproduces an interface and app environment. It is not a Windows Mobile ROM, hardware emulator, or device flashing tool.
+
+## Phase 4 — DraftStore and FoxShare
+- Add a DFO app discovery and download screen with HTTPS-only package downloads.
+- Add file and DFO package sharing through Android's system sharesheet.
+- Keep app installation separate from ordinary file sharing.
