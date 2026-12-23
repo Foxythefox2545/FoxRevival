@@ -20,3 +20,20 @@ footer{height:43px;flex-shrink:0;display:flex;justify-content:space-between;back
 .lock-screen{justify-content:space-between;padding:20px 22px 34px;background:linear-gradient(160deg,#547b9a,#203e58 48%,#0a1725)}.lock-top{width:100%;display:flex;justify-content:space-between;font-size:11px;letter-spacing:1px}.lock-center{text-align:center;margin:auto}.lock-time{font-size:68px;font-weight:200;letter-spacing:-3px;text-shadow:0 2px 12px #0005}.lock-date{font-size:15px;color:#d7e8f4;margin-top:3px}.lock-hint{font-size:12px;color:#c3d8e8;margin-top:35px}.unlock-area{width:100%;max-width:360px;text-align:center}.unlock-label{font-size:10px;letter-spacing:2px;color:#d8e9f5;margin-bottom:12px}.unlock-area input{width:100%;accent-color:#8bd8ff;height:28px}.unlock-arrows{font-size:18px;letter-spacing:10px;color:#a6dfff;margin-top:4px}
 .notification-item{padding:10px;border-bottom:1px solid #b8c8d5}.notification-item b{display:block;color:#193a54}.notification-item span{font-size:11px;color:#536d81}
 @media(max-height:700px){.today{padding:11px 15px}.date{margin-top:9px}.time{font-size:38px}.tiles{gap:6px}.tile{min-height:62px}main{padding-top:10px}}
+
+.app-page{flex:1;min-height:0;overflow-y:auto;background:linear-gradient(#eaf1f6,#cbd9e4);color:#18334a;margin:-15px -12px -12px}
+.app-page-title{padding:16px 14px;background:linear-gradient(#6c9cbd,#285779);color:#fff;font-size:21px;font-weight:bold;text-shadow:0 1px #18344c;border-bottom:2px solid #a9c1d2}
+.app-content{padding:14px;font-size:14px;line-height:1.5;color:#1b3449}
+.app-content p{margin:4px 0 13px}.app-content h2{font-size:17px;margin:6px 0 12px;color:#234e6d}
+.app-content .action{margin:9px 0}.app-content .text-field{margin:6px 0 12px}
+.app-content textarea.text-field{min-height:105px;resize:vertical;font-family:monospace;font-size:12px}
+.app-content .app-list-item{display:flex;align-items:center;justify-content:space-between;padding:11px 8px;border-bottom:1px solid #aebfcd;gap:8px}
+.app-content .app-list-item button{width:auto;margin:0;padding:8px}
+.app-content .dial-display{font-size:29px;text-align:right;padding:16px;background:#dce7ef;border:1px solid #a5b8c8;min-height:62px}
+.app-content .dial-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}
+.app-content .dial-grid button{padding:13px 5px;border:1px solid #9db1c1;background:linear-gradient(#fff,#c8d7e3);color:#193a54;font-size:19px}
+.app-content .calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.app-content .calendar-grid span{padding:8px 0;background:#e3ebf1;border:1px solid #c1ced8;font-size:12px}
+.app-content .calendar-grid .today-cell{background:#347ca7;color:#fff}
+.app-content .settings-row{padding:13px 4px;border-bottom:1px solid #b5c5d1;color:#1b3c55}
+.app-page.hidden{display:none!important}
