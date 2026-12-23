@@ -191,7 +191,16 @@ public class MainActivity extends Activity {
         if (resultCode != RESULT_OK || data == null || data.getData() == null) return;
         Uri uri = data.getData();
         try {
-            if (requestCode == PICK_DFO) {
+            if (requestCode == SAVE_DFO) {
+                if (pendingDfo == null) throw new Exception("No DFO package is ready.");
+                try (java.io.OutputStream out = getContentResolver().openOutputStream(uri)) {
+                    if (out == null) throw new Exception("Could not open destination.");
+                    out.write(pendingDfo);
+                }
+                pendingDfo = null;
+                String filename = uri.getLastPathSegment() == null ? "application.dfo" : uri.getLastPathSegment();
+                screen.evaluateJavascript("window.onDfoCreated&&window.onDfoCreated(" + JSONObject.quote(filename) + ")", null);
+            } else if (requestCode == PICK_DFO) {
                 installDfo(uri);
                 screen.evaluateJavascript("window.onDfoInstalled&&window.onDfoInstalled()", null);
             } else if (requestCode == PICK_SHARE_FILE || requestCode == PICK_SHARE_DFO) {
@@ -253,6 +262,11 @@ public class MainActivity extends Activity {
         if (!temp.renameTo(dest)) throw new Exception("Could not save the DFO package");
     }
 
+    private void addZipText(ZipOutputStream zip, String path, String value) throws Exception {
+        zip.putNextEntry(new ZipEntry(path));
+        zip.write(value.getBytes("UTF-8"));
+        zip.closeEntry();
+    }
     private WebResourceResponse serveDfo(String path) {
         try {
             String[] parts = path == null ? new String[0] : path.split("/", 3);
