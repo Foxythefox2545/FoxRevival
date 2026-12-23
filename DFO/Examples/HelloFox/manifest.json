@@ -1,0 +1,8 @@
+{
+  "format": "DFO",
+  "formatVersion": 1,
+  "id": "com.foxythefox.hellofox",
+  "name": "Hello Fox",
+  "version": "1.0.0",
+  "entry": "app/index.html"
+}
