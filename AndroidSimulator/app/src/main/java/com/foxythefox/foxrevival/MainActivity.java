@@ -14,6 +14,8 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.view.Window;
 import android.view.WindowManager;
+import android.view.View;
+import android.widget.FrameLayout;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import java.io.ByteArrayInputStream;
@@ -56,7 +58,24 @@ public class MainActivity extends Activity {
             }
         });
         screen.setWebChromeClient(new WebChromeClient());
-        setContentView(screen);
+        FrameLayout root = new FrameLayout(this);
+        root.setFitsSystemWindows(false);
+        FrameLayout.LayoutParams webParams = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT);
+        root.addView(screen, webParams);
+        // Keep the WebView above Android's navigation bar. This gives the
+        // Windows Mobile softkey strip its own visible space at the bottom.
+        root.setOnApplyWindowInsetsListener((view, insets) -> {
+            int bottomInset = insets.getSystemWindowInsetBottom();
+            FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) screen.getLayoutParams();
+            if (params.bottomMargin != bottomInset) {
+                params.bottomMargin = bottomInset;
+                screen.setLayoutParams(params);
+            }
+            return insets;
+        });
+        setContentView(root);
+        root.requestApplyInsets();
         screen.loadUrl("file:///android_asset/index.html");
     }
 
