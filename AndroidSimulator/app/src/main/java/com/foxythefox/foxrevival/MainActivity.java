@@ -133,11 +133,6 @@ public class MainActivity extends Activity {
                 installDfo(uri);
                 screen.evaluateJavascript("window.onDfoInstalled&&window.onDfoInstalled()", null);
             } else if (requestCode == PICK_SHARE_FILE || requestCode == PICK_SHARE_DFO) {
-                if (requestCode == PICK_SHARE_DFO) {
-                    String path = uri.getLastPathSegment();
-                    if (path == null || !path.toLowerCase(Locale.ROOT).contains(".dfo"))
-                        throw new Exception("Choose a .dfo package to share.");
-                }
                 Intent send = new Intent(Intent.ACTION_SEND);
                 send.setType(requestCode == PICK_SHARE_DFO ? "application/octet-stream" : getContentResolver().getType(uri) == null ? "*/*" : getContentResolver().getType(uri));
                 send.putExtra(Intent.EXTRA_STREAM, uri);
