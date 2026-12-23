@@ -20,7 +20,7 @@
     <div class="welcome" id="welcome-text">Your legacy phone, reimagined.</div>
   </section>
   <main>
-    <div class="section-title">Quick launch</div>
+    <div id="home-content"><div class="section-title">Quick launch</div>
     <div class="tiles">
       <button class="tile" data-app="Phone"><span>☎</span>Phone</button>
       <button class="tile" data-app="Messages"><span>✉</span>Messaging</button>
@@ -33,11 +33,12 @@
     </div>
     <div class="section-title installed-title">Installed DFO applications</div>
     <div id="installed" class="installed"><span class="empty">No DFO apps installed yet.</span></div>
+  <section id="app-page" class="app-page hidden"><div class="app-page-title" id="app-page-title">Application</div><div id="app-content" class="app-content"></div></section>
   </main>
   <footer><button id="start">Start</button><button id="softkey">DFO Manager</button></footer>
 </div>
 
-<div class="overlay hidden" id="overlay"><section class="window"><div class="window-head"><span id="window-title">Application</span><button id="close" aria-label="Close">×</button></div><div id="window-body" class="window-body"></div></section></div>
+
 
 <div id="splash" class="full-screen hidden" aria-live="polite">
   <div class="splash-mark">◈</div><div class="splash-name">FoxRevival</div><div id="splash-app" class="splash-app">Starting...</div><div class="splash-progress"><i></i></div>
