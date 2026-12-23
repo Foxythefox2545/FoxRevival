@@ -27,11 +27,14 @@ import java.io.InputStream;
 import java.util.Locale;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
+import java.util.zip.ZipOutputStream;
 
 public class MainActivity extends Activity {
     private static final int PICK_DFO = 41;
     private static final int PICK_SHARE_FILE = 42;
     private static final int PICK_SHARE_DFO = 43;
+    private static final int SAVE_DFO = 44;
+    private byte[] pendingDfo;
     private static final long MAX_TOTAL = 20L * 1024L * 1024L;
     private WebView screen;
 
@@ -81,6 +84,46 @@ public class MainActivity extends Activity {
 
     private class DfoBridge {
         @JavascriptInterface public void openDfoPicker() { pickFile(PICK_DFO); }
+        @JavascriptInterface public void createDfo(String json) {
+            runOnUiThread(() -> {
+                try {
+                    JSONObject data = new JSONObject(json);
+                    String id = data.optString("id");
+                    String name = data.optString("name");
+                    String version = data.optString("version", "1.0.0");
+                    if (!validId(id) || name.trim().isEmpty()) throw new Exception("Invalid app name or ID.");
+                    String html = data.optString("html", "");
+                    String css = data.optString("css", "");
+                    String js = data.optString("js", "");
+                    if (html.length() + css.length() + js.length() > 500000) throw new Exception("App source is too large.");
+                    JSONObject manifest = new JSONObject();
+                    manifest.put("format", "DFO");
+                    manifest.put("formatVersion", 1);
+                    manifest.put("id", id);
+                    manifest.put("name", name);
+                    manifest.put("version", version);
+                    manifest.put("entry", "app/index.html");
+                    ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+                    try (ZipOutputStream zip = new ZipOutputStream(bytes)) {
+                        addZipText(zip, "manifest.json", manifest.toString(2));
+                        String page = "<!doctype html><html><head><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><link rel=\"stylesheet\" href=\"style.css\"></head><body>" + html + "<script src=\"app.js\"></script></body></html>";
+                        addZipText(zip, "app/index.html", page);
+                        addZipText(zip, "app/style.css", css);
+                        addZipText(zip, "app/app.js", js);
+                    }
+                    pendingDfo = bytes.toByteArray();
+                    Intent save = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                    save.addCategory(Intent.CATEGORY_OPENABLE);
+                    save.setType("application/zip");
+                    save.putExtra(Intent.EXTRA_TITLE, id + ".dfo");
+                    startActivityForResult(save, SAVE_DFO);
+                } catch (Exception e) {
+                    String msg = JSONObject.quote(e.getMessage() == null ? "Could not create DFO package." : e.getMessage());
+                    screen.evaluateJavascript("window.onDfoError&&window.onDfoError(" + msg + ")", null);
+                }
+            });
+        }
+
         @JavascriptInterface public void shareFile() { pickFile(PICK_SHARE_FILE); }
         @JavascriptInterface public void shareDfo() { pickFile(PICK_SHARE_DFO); }
         private void pickFile(int code) {
