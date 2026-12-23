@@ -1,9 +1,11 @@
 package com.foxythefox.foxrevival;
 
 import android.app.Activity;
+import android.app.DownloadManager;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Environment;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -26,6 +28,8 @@ import java.util.zip.ZipInputStream;
 
 public class MainActivity extends Activity {
     private static final int PICK_DFO = 41;
+    private static final int PICK_SHARE_FILE = 42;
+    private static final int PICK_SHARE_DFO = 43;
     private static final long MAX_TOTAL = 20L * 1024L * 1024L;
     private WebView screen;
 
@@ -57,13 +61,38 @@ public class MainActivity extends Activity {
     }
 
     private class DfoBridge {
-        @JavascriptInterface public void openDfoPicker() {
+        @JavascriptInterface public void openDfoPicker() { pickFile(PICK_DFO); }
+        @JavascriptInterface public void shareFile() { pickFile(PICK_SHARE_FILE); }
+        @JavascriptInterface public void shareDfo() { pickFile(PICK_SHARE_DFO); }
+        private void pickFile(int code) {
             runOnUiThread(() -> {
                 Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 i.addCategory(Intent.CATEGORY_OPENABLE);
                 i.setType("*/*");
-                i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/zip", "application/octet-stream"});
-                startActivityForResult(i, PICK_DFO);
+                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivityForResult(i, code);
+            });
+        }
+        @JavascriptInterface public void downloadDfo(String value) {
+            runOnUiThread(() -> {
+                try {
+                    Uri uri = Uri.parse(value);
+                    if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null ||
+                        uri.getLastPathSegment() == null || !uri.getLastPathSegment().toLowerCase(Locale.ROOT).endsWith(".dfo")) {
+                        screen.evaluateJavascript("window.onDfoError&&window.onDfoError('Only direct HTTPS links ending in .dfo are accepted.')", null);
+                        return;
+                    }
+                    DownloadManager.Request request = new DownloadManager.Request(uri);
+                    request.setTitle("FoxRevival DFO download");
+                    request.setDescription(uri.getLastPathSegment());
+                    request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                    request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, uri.getLastPathSegment());
+                    DownloadManager manager = (DownloadManager)getSystemService(DOWNLOAD_SERVICE);
+                    manager.enqueue(request);
+                    screen.evaluateJavascript("window.onDfoDownloadQueued&&window.onDfoDownloadQueued()", null);
+                } catch (Exception e) {
+                    screen.evaluateJavascript("window.onDfoError&&window.onDfoError('Could not start download.')", null);
+                }
             });
         }
         @JavascriptInterface public String listDfo() {
@@ -97,14 +126,28 @@ public class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == PICK_DFO && resultCode == RESULT_OK && data != null && data.getData() != null) {
-            try {
-                installDfo(data.getData());
+        if (resultCode != RESULT_OK || data == null || data.getData() == null) return;
+        Uri uri = data.getData();
+        try {
+            if (requestCode == PICK_DFO) {
+                installDfo(uri);
                 screen.evaluateJavascript("window.onDfoInstalled&&window.onDfoInstalled()", null);
-            } catch (Exception e) {
-                String msg = JSONObject.quote(e.getMessage() == null ? "Invalid DFO package" : e.getMessage());
-                screen.evaluateJavascript("window.onDfoError&&window.onDfoError(" + msg + ")", null);
+            } else if (requestCode == PICK_SHARE_FILE || requestCode == PICK_SHARE_DFO) {
+                if (requestCode == PICK_SHARE_DFO) {
+                    String path = uri.getLastPathSegment();
+                    if (path == null || !path.toLowerCase(Locale.ROOT).contains(".dfo"))
+                        throw new Exception("Choose a .dfo package to share.");
+                }
+                Intent send = new Intent(Intent.ACTION_SEND);
+                send.setType(requestCode == PICK_SHARE_DFO ? "application/octet-stream" : getContentResolver().getType(uri) == null ? "*/*" : getContentResolver().getType(uri));
+                send.putExtra(Intent.EXTRA_STREAM, uri);
+                send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivity(Intent.createChooser(send, "Share with"));
+                screen.evaluateJavascript("window.onShareReady&&window.onShareReady()", null);
             }
+        } catch (Exception e) {
+            String msg = JSONObject.quote(e.getMessage() == null ? "Operation failed" : e.getMessage());
+            screen.evaluateJavascript("window.onDfoError&&window.onDfoError(" + msg + ")", null);
         }
     }
 
