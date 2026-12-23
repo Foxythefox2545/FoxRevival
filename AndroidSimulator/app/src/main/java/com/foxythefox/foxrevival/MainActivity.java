@@ -1,36 +1,194 @@
 package com.foxythefox.foxrevival;
 
 import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.view.Window;
 import android.view.WindowManager;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.util.Locale;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 
 public class MainActivity extends Activity {
+    private static final int PICK_DFO = 41;
+    private static final long MAX_TOTAL = 20L * 1024L * 1024L;
     private WebView screen;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         requestWindowFeature(Window.FEATURE_NO_TITLE);
-        getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN,
-                WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
         screen = new WebView(this);
         screen.setBackgroundColor(0xFF101A2B);
         screen.getSettings().setJavaScriptEnabled(true);
         screen.getSettings().setDomStorageEnabled(true);
-        screen.setWebViewClient(new WebViewClient());
+        screen.getSettings().setAllowFileAccess(false);
+        screen.getSettings().setAllowContentAccess(false);
+        screen.addJavascriptInterface(new DfoBridge(), "FoxRevival");
+        screen.setWebViewClient(new WebViewClient() {
+            @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                Uri u = request.getUrl();
+                if ("dfo.local".equals(u.getHost()) && "https".equals(u.getScheme())) return serveDfo(u.getPath());
+                return super.shouldInterceptRequest(view, request);
+            }
+        });
         screen.setWebChromeClient(new WebChromeClient());
         setContentView(screen);
         screen.loadUrl("file:///android_asset/index.html");
     }
 
-    @Override public void onBackPressed() {
-        if (screen != null && screen.canGoBack()) screen.goBack();
-        else super.onBackPressed();
+    private class DfoBridge {
+        @JavascriptInterface public void openDfoPicker() {
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("*/*");
+                i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/zip", "application/octet-stream"});
+                startActivityForResult(i, PICK_DFO);
+            });
+        }
+        @JavascriptInterface public String listDfo() {
+            JSONArray a = new JSONArray();
+            File root = new File(getFilesDir(), "dfo");
+            File[] dirs = root.listFiles();
+            if (dirs != null) for (File dir : dirs) {
+                try {
+                    JSONObject m = new JSONObject(readText(new File(dir, "manifest.json")));
+                    JSONObject o = new JSONObject();
+                    o.put("id", m.optString("id", dir.getName()));
+                    o.put("name", m.optString("name", dir.getName()));
+                    o.put("version", m.optString("version", "1.0"));
+                    a.put(o);
+                } catch (Exception ignored) { }
+            }
+            return a.toString();
+        }
+        @JavascriptInterface public void launchDfo(String id) {
+            if (!validId(id)) return;
+            runOnUiThread(() -> screen.loadUrl("https://dfo.local/" + id + "/app/index.html"));
+        }
+        @JavascriptInterface public void removeDfo(String id) {
+            if (!validId(id)) return;
+            runOnUiThread(() -> {
+                deleteTree(new File(new File(getFilesDir(), "dfo"), id));
+                screen.evaluateJavascript("window.onDfoRemoved&&window.onDfoRemoved()", null);
+            });
+        }
     }
 
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == PICK_DFO && resultCode == RESULT_OK && data != null && data.getData() != null) {
+            try {
+                installDfo(data.getData());
+                screen.evaluateJavascript("window.onDfoInstalled&&window.onDfoInstalled()", null);
+            } catch (Exception e) {
+                String msg = JSONObject.quote(e.getMessage() == null ? "Invalid DFO package" : e.getMessage());
+                screen.evaluateJavascript("window.onDfoError&&window.onDfoError(" + msg + ")", null);
+            }
+        }
+    }
+
+    private void installDfo(Uri uri) throws Exception {
+        File stagingRoot = new File(getFilesDir(), "dfo");
+        if (!stagingRoot.exists()) stagingRoot.mkdirs();
+        File temp = new File(stagingRoot, ".installing");
+        deleteTree(temp); temp.mkdirs();
+        long total = 0; int count = 0;
+        try (InputStream raw = getContentResolver().openInputStream(uri);
+             ZipInputStream zip = new ZipInputStream(raw)) {
+            if (raw == null) throw new Exception("Cannot read selected file");
+            ZipEntry entry;
+            byte[] buffer = new byte[8192];
+            while ((entry = zip.getNextEntry()) != null) {
+                if (++count > 300) throw new Exception("Package contains too many files");
+                String name = entry.getName().replace('\\', '/');
+                if (name.startsWith("/") || name.contains("../") || name.equals("..") || name.contains(":"))
+                    throw new Exception("Unsafe path in package");
+                if (entry.isDirectory()) continue;
+                File out = new File(temp, name);
+                String root = temp.getCanonicalPath() + File.separator;
+                if (!out.getCanonicalPath().startsWith(root)) throw new Exception("Unsafe package path");
+                File parent = out.getParentFile(); if (parent != null) parent.mkdirs();
+                try (FileOutputStream stream = new FileOutputStream(out)) {
+                    int n; while ((n = zip.read(buffer)) != -1) {
+                        total += n; if (total > MAX_TOTAL) throw new Exception("Package is larger than 20 MB");
+                        stream.write(buffer, 0, n);
+                    }
+                }
+            }
+        }
+        File mf = new File(temp, "manifest.json");
+        if (!mf.isFile()) throw new Exception("manifest.json is missing");
+        JSONObject m = new JSONObject(readText(mf));
+        if (!"DFO".equals(m.optString("format")) || m.optInt("formatVersion") != 1)
+            throw new Exception("Unsupported DFO format");
+        String id = m.optString("id"), name = m.optString("name"), entry = m.optString("entry");
+        if (!validId(id) || name.trim().isEmpty()) throw new Exception("Manifest needs a valid id and name");
+        if (entry.startsWith("/") || entry.contains("..") || !entry.startsWith("app/"))
+            throw new Exception("Invalid app entry path");
+        File entryFile = new File(temp, entry);
+        if (!entryFile.isFile()) throw new Exception("App entry file is missing");
+        File dest = new File(stagingRoot, id);
+        deleteTree(dest);
+        if (!temp.renameTo(dest)) throw new Exception("Could not save the DFO package");
+    }
+
+    private WebResourceResponse serveDfo(String path) {
+        try {
+            String[] parts = path == null ? new String[0] : path.split("/", 3);
+            if (parts.length < 3 || !validId(parts[1])) return notFound();
+            String relative = parts[2];
+            if (relative.contains("..") || relative.startsWith("/") || relative.contains("\\"))
+                return notFound();
+            File base = new File(new File(getFilesDir(), "dfo"), parts[1]);
+            File f = new File(base, relative);
+            if (!f.getCanonicalPath().startsWith(base.getCanonicalPath() + File.separator) || !f.isFile())
+                return notFound();
+            String mime = "text/plain";
+            String lower = f.getName().toLowerCase(Locale.ROOT);
+            if (lower.endsWith(".html")) mime = "text/html";
+            else if (lower.endsWith(".css")) mime = "text/css";
+            else if (lower.endsWith(".js")) mime = "application/javascript";
+            else if (lower.endsWith(".png")) mime = "image/png";
+            else if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) mime = "image/jpeg";
+            else if (lower.endsWith(".svg")) mime = "image/svg+xml";
+            return new WebResourceResponse(mime, "UTF-8", new FileInputStream(f));
+        } catch (Exception e) { return notFound(); }
+    }
+    private WebResourceResponse notFound() {
+        return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found",
+                new java.util.HashMap<String,String>(), new ByteArrayInputStream(new byte[0]));
+    }
+    private boolean validId(String id) { return id != null && id.matches("[a-zA-Z0-9._-]{1,80}") && !id.equals(".") && !id.equals(".."); }
+    private String readText(File f) throws Exception {
+        try (FileInputStream in = new FileInputStream(f); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            byte[] b = new byte[4096]; int n; while ((n = in.read(b)) != -1) out.write(b, 0, n);
+            return out.toString("UTF-8");
+        }
+    }
+    private void deleteTree(File f) {
+        if (f.isDirectory()) { File[] children = f.listFiles(); if (children != null) for (File c : children) deleteTree(c); }
+        if (f.exists()) f.delete();
+    }
+    @Override public void onBackPressed() {
+        if (screen != null && screen.canGoBack()) screen.goBack(); else super.onBackPressed();
+    }
     @Override protected void onDestroy() {
         if (screen != null) { screen.destroy(); screen = null; }
         super.onDestroy();
