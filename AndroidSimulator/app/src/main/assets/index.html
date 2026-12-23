@@ -1,28 +1,11 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#101a2b">
-<title>FoxRevival</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<div class="device">
-<header class="topbar"><span>FOXREVIVAL</span><span id="clock">--:--</span></header>
-<section class="hero"><div class="date" id="date">Welcome</div><h1>Good day.</h1><p>Your legacy phone, reimagined.</p></section>
-<main><h2>Applications</h2><div class="apps">
-<button class="app" data-app="Phone"><span class="glyph">☎</span><span>Phone</span></button>
-<button class="app" data-app="Messages"><span class="glyph">✉</span><span>Messages</span></button>
-<button class="app" data-app="Calendar"><span class="glyph">▦</span><span>Calendar</span></button>
-<button class="app" data-app="Settings"><span class="glyph">⚙</span><span>Settings</span></button>
-<button class="app" data-app="DFO Manager"><span class="glyph">▣</span><span>DFO Manager</span></button>
-<button class="app" data-app="About"><span class="glyph">ⓘ</span><span>About</span></button>
-</div></main>
-<footer><button id="start">Start</button><span>FoxRevival Simulator · 0.1 Alpha</span></footer>
-</div>
-<div class="dialog hidden" id="dialog" role="dialog" aria-modal="true">
-<section class="dialog-card"><button class="close" id="close" aria-label="Close">×</button><h2 id="dialog-title">App</h2><p id="dialog-text"></p></section>
-</div>
-<script src="app.js"></script>
-</body></html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#101d2c"><title>FoxRevival</title><link rel="stylesheet" href="style.css"></head>
+<body><div class="phone">
+<header class="status"><span>◈ FOXREVIVAL</span><span id="status-right">▮▮▮ Wi-Fi <b id="clock">--:--</b></span></header>
+<section class="today"><div class="brand">FoxRevival <small>Windows Mobile edition</small></div><div class="date" id="date">Today</div><div class="time" id="big-clock">--:--</div><div class="welcome">Your legacy phone, reimagined.</div></section>
+<main><div class="section-title">Quick launch</div><div class="tiles">
+<button class="tile" data-app="Phone"><span>☎</span>Phone</button><button class="tile" data-app="Messages"><span>✉</span>Messaging</button><button class="tile" data-app="Calendar"><span>▦</span>Calendar</button><button class="tile" data-app="Contacts"><span>♙</span>Contacts</button><button class="tile" data-app="Settings"><span>⚙</span>Settings</button><button class="tile" data-app="DFO Manager"><span>▣</span>DFO apps</button>
+</div><div class="section-title installed-title">Installed DFO applications</div><div id="installed" class="installed"><span class="empty">No DFO apps installed yet.</span></div></main>
+<footer><button id="start">Start</button><button id="softkey">DFO Manager</button></footer></div>
+<div class="overlay hidden" id="overlay"><section class="window"><div class="window-head"><span id="window-title">Application</span><button id="close" aria-label="Close">×</button></div><div id="window-body" class="window-body"></div></section></div>
+<script src="app.js"></script></body></html>
