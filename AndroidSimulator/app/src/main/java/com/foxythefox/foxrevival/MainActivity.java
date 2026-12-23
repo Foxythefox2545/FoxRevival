@@ -41,6 +41,10 @@ public class MainActivity extends Activity {
         screen.getSettings().setAllowContentAccess(false);
         screen.addJavascriptInterface(new DfoBridge(), "FoxRevival");
         screen.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                Uri u = request.getUrl();
+                return !("dfo.local".equals(u.getHost()) && "https".equals(u.getScheme()));
+            }
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 Uri u = request.getUrl();
                 if ("dfo.local".equals(u.getHost()) && "https".equals(u.getScheme())) return serveDfo(u.getPath());
@@ -80,7 +84,7 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void launchDfo(String id) {
             if (!validId(id)) return;
-            runOnUiThread(() -> screen.loadUrl("https://dfo.local/" + id + "/app/index.html"));
+            runOnUiThread(() -> { screen.removeJavascriptInterface("FoxRevival"); screen.loadUrl("https://dfo.local/" + id + "/app/index.html"); });
         }
         @JavascriptInterface public void removeDfo(String id) {
             if (!validId(id)) return;
@@ -187,7 +191,7 @@ public class MainActivity extends Activity {
         if (f.exists()) f.delete();
     }
     @Override public void onBackPressed() {
-        if (screen != null && screen.canGoBack()) screen.goBack(); else super.onBackPressed();
+        if (screen != null && screen.getUrl() != null && screen.getUrl().startsWith("https://dfo.local/")) { screen.addJavascriptInterface(new DfoBridge(), "FoxRevival"); screen.loadUrl("file:///android_asset/index.html"); } else if (screen != null && screen.canGoBack()) screen.goBack(); else super.onBackPressed();
     }
     @Override protected void onDestroy() {
         if (screen != null) { screen.destroy(); screen = null; }
