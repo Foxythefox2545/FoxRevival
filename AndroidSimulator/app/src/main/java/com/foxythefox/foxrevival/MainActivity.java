@@ -105,11 +105,11 @@ public class MainActivity extends Activity {
                     manifest.put("entry", "app/index.html");
                     ByteArrayOutputStream bytes = new ByteArrayOutputStream();
                     try (ZipOutputStream zip = new ZipOutputStream(bytes)) {
-                        addZipText(zip, "manifest.json", manifest.toString(2));
+                        MainActivity.this.addZipText(zip, "manifest.json", manifest.toString(2));
                         String page = "<!doctype html><html><head><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><link rel=\"stylesheet\" href=\"style.css\"></head><body>" + html + "<script src=\"app.js\"></script></body></html>";
-                        addZipText(zip, "app/index.html", page);
-                        addZipText(zip, "app/style.css", css);
-                        addZipText(zip, "app/app.js", js);
+                        MainActivity.this.addZipText(zip, "app/index.html", page);
+                        MainActivity.this.addZipText(zip, "app/style.css", css);
+                        MainActivity.this.addZipText(zip, "app/app.js", js);
                     }
                     pendingDfo = bytes.toByteArray();
                     Intent save = new Intent(Intent.ACTION_CREATE_DOCUMENT);
