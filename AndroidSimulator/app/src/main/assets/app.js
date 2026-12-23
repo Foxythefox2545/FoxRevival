@@ -19,15 +19,21 @@ function goHome(){currentApp='';page.classList.add('hidden');document.querySelec
 function button(label,action,id){return '<button class="action" id="'+id+'">'+label+'</button>';}
 function bind(id,fn){const el=$(id);if(el)el.addEventListener('click',fn);}
 function launchApp(name){
- if(name==='Phone') phoneApp();
- else if(name==='Messages') messagesApp();
- else if(name==='Calendar') calendarApp();
- else if(name==='Contacts') contactsApp();
- else if(name==='Settings') settingsApp();
- else if(name==='DraftStore') draftStore();
- else if(name==='FoxShare') foxShare();
- else if(name==='DFO Manager') dfoManager();
- else if(name==='DFO Maker') dfoMaker();
+ $('splash-app').textContent='Starting '+name+'…';
+ $('splash').classList.remove('hidden');
+ clearTimeout(launchTimer);
+ launchTimer=setTimeout(()=>{
+  $('splash').classList.add('hidden');
+  if(name==='Phone') phoneApp();
+  else if(name==='Messages') messagesApp();
+  else if(name==='Calendar') calendarApp();
+  else if(name==='Contacts') contactsApp();
+  else if(name==='Settings') settingsApp();
+  else if(name==='DraftStore') draftStore();
+  else if(name==='FoxShare') foxShare();
+  else if(name==='DFO Manager') dfoManager();
+  else if(name==='DFO Maker') dfoMaker();
+ },320);
 }
 function phoneApp(){
  setPage('Phone','<div class="dial-display" id="dial-display">&nbsp;</div><div class="dial-grid">'+['1','2','3','4','5','6','7','8','9','*','0','#'].map(n=>'<button data-digit="'+n+'">'+n+'</button>').join('')+'</div><button class="action" id="clear-number">Clear</button><p class="hint">Phone UI preview. Calling and SIM access are not connected in this simulator.</p>');
