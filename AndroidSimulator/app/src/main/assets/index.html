@@ -1,11 +1,65 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#101d2c"><title>FoxRevival</title><link rel="stylesheet" href="style.css"></head>
-<body><div class="phone">
-<header class="status"><span>◈ FOXREVIVAL</span><span id="status-right">▮▮▮ Wi-Fi <b id="clock">--:--</b></span></header>
-<section class="today"><div class="brand">FoxRevival <small>Windows Mobile edition</small></div><div class="date" id="date">Today</div><div class="time" id="big-clock">--:--</div><div class="welcome">Your legacy phone, reimagined.</div></section>
-<main><div class="section-title">Quick launch</div><div class="tiles">
-<button class="tile" data-app="Phone"><span>☎</span>Phone</button><button class="tile" data-app="Messages"><span>✉</span>Messaging</button><button class="tile" data-app="Calendar"><span>▦</span>Calendar</button><button class="tile" data-app="Contacts"><span>♙</span>Contacts</button><button class="tile" data-app="Settings"><span>⚙</span>Settings</button><button class="tile" data-app="DraftStore"><span>🛍</span>DraftStore</button><button class="tile" data-app="FoxShare"><span>⇧</span>FoxShare</button><button class="tile" data-app="DFO Manager"><span>▣</span>DFO apps</button>
-</div><div class="section-title installed-title">Installed DFO applications</div><div id="installed" class="installed"><span class="empty">No DFO apps installed yet.</span></div></main>
-<footer><button id="start">Start</button><button id="softkey">DFO Manager</button></footer></div>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101d2c">
+<title>FoxRevival</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="phone" id="phone">
+  <header class="status">
+    <span>◈ FOXREVIVAL</span>
+    <div class="status-right"><button id="notification-button" class="notification-button" aria-label="Notifications">●<span id="notification-count" class="notification-count">2</span></button><span>▮▮▮ Wi-Fi</span><b id="clock">--:--</b></div>
+  </header>
+  <section class="today">
+    <div class="brand">FoxRevival <small>Windows Mobile edition</small></div>
+    <div class="date" id="date">Today</div>
+    <div class="time" id="big-clock">--:--</div>
+    <div class="welcome" id="welcome-text">Your legacy phone, reimagined.</div>
+  </section>
+  <main>
+    <div class="section-title">Quick launch</div>
+    <div class="tiles">
+      <button class="tile" data-app="Phone"><span>☎</span>Phone</button>
+      <button class="tile" data-app="Messages"><span>✉</span>Messaging</button>
+      <button class="tile" data-app="Calendar"><span>▦</span>Calendar</button>
+      <button class="tile" data-app="Contacts"><span>♙</span>Contacts</button>
+      <button class="tile" data-app="Settings"><span>⚙</span>Settings</button>
+      <button class="tile" data-app="DraftStore"><span>▤</span>DraftStore</button>
+      <button class="tile" data-app="FoxShare"><span>⇧</span>FoxShare</button>
+      <button class="tile" data-app="DFO Manager"><span>▣</span>DFO apps</button>
+    </div>
+    <div class="section-title installed-title">Installed DFO applications</div>
+    <div id="installed" class="installed"><span class="empty">No DFO apps installed yet.</span></div>
+  </main>
+  <footer><button id="start">Start</button><button id="softkey">DFO Manager</button></footer>
+</div>
+
 <div class="overlay hidden" id="overlay"><section class="window"><div class="window-head"><span id="window-title">Application</span><button id="close" aria-label="Close">×</button></div><div id="window-body" class="window-body"></div></section></div>
-<script src="app.js"></script></body></html>
+
+<div id="splash" class="full-screen hidden" aria-live="polite">
+  <div class="splash-mark">◈</div><div class="splash-name">FoxRevival</div><div id="splash-app" class="splash-app">Starting...</div><div class="splash-progress"><i></i></div>
+</div>
+
+<div id="setup-screen" class="full-screen setup-screen hidden">
+  <div class="setup-card">
+    <div class="setup-logo">◈</div><div class="setup-brand">FoxRevival</div>
+    <h1 id="setup-title">Welcome</h1>
+    <p id="setup-description">Let's get your virtual phone ready.</p>
+    <div id="setup-content"></div>
+    <div class="setup-actions"><button id="setup-back" class="secondary-button">Back</button><button id="setup-next" class="primary-button">Next</button></div>
+    <div id="setup-step" class="setup-step">Step 1 of 3</div>
+  </div>
+</div>
+
+<div id="lock-screen" class="full-screen lock-screen hidden">
+  <div class="lock-top">◈ FOXREVIVAL <span>▮▮▮ Wi-Fi</span></div>
+  <div class="lock-center"><div id="lock-time" class="lock-time">--:--</div><div id="lock-date" class="lock-date">Today</div><div class="lock-hint">Your FoxRevival device is locked</div></div>
+  <div class="unlock-area"><div class="unlock-label">SLIDE TO UNLOCK</div><input id="unlock-slider" type="range" min="0" max="100" value="0" aria-label="Slide to unlock"><div class="unlock-arrows">» » »</div></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
