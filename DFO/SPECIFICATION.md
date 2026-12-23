@@ -1,20 +1,20 @@
-# DFO package format — draft 0.1
+# DFO package format — version 1
 
-A `.dfo` file is a ZIP archive containing a FoxRevival app manifest and web assets. It is not an Android APK and cannot access Android APIs directly.
+DFO (Device Fox Object) is a ZIP-based application bundle for the FoxRevival Android simulator. A `.dfo` package is not an APK, ROM, or firmware image.
 
-## Required files
+## Package layout
 
 ```text
 Example.dfo
 ├── manifest.json
-├── icon.png
+├── icon.png                 # optional
 └── app/
     ├── index.html
     ├── style.css
     └── app.js
 ```
 
-## Manifest example
+## Required manifest
 
 ```json
 {
@@ -27,13 +27,27 @@ Example.dfo
 }
 ```
 
-## Security rules
+The `id` must contain only letters, digits, dots, underscores, and hyphens. The entry must be inside `app/`.
 
-- Treat package contents as untrusted.
-- Validate the manifest and reject missing or invalid required fields.
-- Reject absolute paths and `..` path traversal entries during extraction.
-- Run app content in an isolated WebView with file access disabled.
-- Do not expose Android JavaScript bridges to third-party DFO apps by default.
-- Do not grant direct access to contacts, calls, SMS, storage, or device settings.
+## Build a package
 
-The first simulator preview does not yet install or execute DFO packages.
+From the repository root, run:
+
+```powershell
+python DFO/package_dfo.py DFO/Examples/HelloFox
+```
+
+This creates `DFO/Examples/HelloFox.dfo`. Transfer it to the Android device, open FoxRevival → DFO apps → Install a .dfo package, and select the file.
+
+## Runtime and safety
+
+- Packages are extracted into the app's private storage; they are not installed as Android apps.
+- The installer rejects absolute paths, traversal paths, malformed manifests, packages over 20 MB, and archives containing more than 300 entries.
+- DFO content is served from a dedicated local HTTPS-style origin. File/content access is disabled in the simulator WebView.
+- The native JavaScript bridge is removed while a DFO app is running.
+- DFO apps do not receive direct access to calls, SMS, contacts, SIM, files outside their package, or Android settings.
+- Only install DFO packages from sources you trust.
+
+## Current limitations
+
+This is an early DFO v1 runtime. Apps are HTML/CSS/JavaScript experiences. It is not a full Windows Mobile firmware emulator and cannot flash or replace a phone operating system.
