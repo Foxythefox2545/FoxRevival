@@ -11,11 +11,11 @@ function updateClock(){
 updateClock();setInterval(updateClock,15000);
 const home=$('home-content'),page=$('app-page'),content=$('app-content');
 function setPage(name,html){
- currentApp=name;home.classList.add('hidden');page.classList.remove('hidden');
+ currentApp=name;home.classList.add('hidden');document.querySelector('.today').classList.add('hidden');page.classList.remove('hidden');
  $('app-page-title').textContent=name;content.innerHTML=html;
  $('softkey').textContent='Back';
 }
-function goHome(){currentApp='';page.classList.add('hidden');home.classList.remove('hidden');$('softkey').textContent='DFO Manager';}
+function goHome(){currentApp='';page.classList.add('hidden');document.querySelector('.today').classList.remove('hidden');home.classList.remove('hidden');$('softkey').textContent='DFO Manager';}
 function button(label,action,id){return '<button class="action" id="'+id+'">'+label+'</button>';}
 function bind(id,fn){const el=$(id);if(el)el.addEventListener('click',fn);}
 function launchApp(name){
