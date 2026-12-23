@@ -11,8 +11,9 @@ document.querySelectorAll('.tile').forEach(b=>b.addEventListener('click',()=>ope
 $('softkey').onclick=()=>openApp('DFO Manager');
 $('start').onclick=()=>{show('Start menu','<div class="start-grid">'+['Phone','Messages','Calendar','Contacts','Settings','DFO Manager','About'].map(n=>'<button class="action" data-start="'+n+'">'+n+'</button>').join('')+'</div>');};
 body.addEventListener('click',e=>{const b=e.target.closest('[data-start]');if(b)openApp(b.dataset.start);});
+function getInstalled(){try{return JSON.parse(window.FoxRevival.listDfo());}catch(e){return [];}}
 function renderInstalled(apps){const host=$('installed');if(!apps||!apps.length){host.innerHTML='<span class="empty">No DFO apps installed yet.</span>';return;}host.innerHTML='';apps.forEach(app=>{const b=document.createElement('button');b.textContent='▣  '+app.name+'  ·  '+app.version;b.onclick=()=>{show(app.name,'<p>DFO application installed.</p><button class="action" id="launch-dfo">Launch app</button><button class="action" id="remove-dfo">Remove app</button>');$('launch-dfo').onclick=()=>window.FoxRevival.launchDfo(app.id);$('remove-dfo').onclick=()=>window.FoxRevival.removeDfo(app.id);};host.appendChild(b);});}
-window.onDfoInstalled=()=>{if(window.FoxRevival)renderInstalled(window.FoxRevival.listDfo());show('DFO Manager','<p>Package installed successfully.</p>');};
+window.onDfoInstalled=()=>{if(window.FoxRevival)renderInstalled(getInstalled());show('DFO Manager','<p>Package installed successfully.</p>');};
 window.onDfoError=message=>show('DFO install failed','<p>'+String(message).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</p>');
 window.onDfoRemoved=()=>{renderInstalled(window.FoxRevival.listDfo());show('DFO Manager','<p>App removed.</p>');};
 if(window.FoxRevival)renderInstalled(window.FoxRevival.listDfo());
